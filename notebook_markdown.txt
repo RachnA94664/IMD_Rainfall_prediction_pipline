@@ -1,0 +1,150 @@
+--- Cell 0 ---
+
+
+--- Cell 1 ---
+# MASTER PIPELINE - Cloudburst Prediction End-to-End
+
+This notebook contains the complete pipeline from data ingestion to final evaluation.
+
+**Execution Time:** Approximately 2-3 hours
+
+**Sections:**
+1. **Section 0:** Environment Setup & Dependencies
+2. **Section 1:** Data Ingestion & Quality Scoring
+3. **Section 2:** Data Cleaning & Imputation
+4. **Section 3:** Feature Engineering & Labeling
+5. **Section 4:** Baseline Model (LightGBM) - Cloudburst & Rain Type Classification
+   - **Section 4.5:** Baseline Model Visualizations
+6. **Section 5:** LSTM Model - Time-series Cloudburst Prediction
+   - **Section 5.5:** LSTM Model Visualizations
+7. **Section 6:** GRU Model - Time-series Cloudburst Prediction
+   - **Section 6.5:** GRU Model Visualizations
+8. **Section 6B:** Temporal Attention Network (Transformer)
+9. **Section 6C:** 1D-CNN Temporal Model
+10. **Section 7:** TimeGAN Data Augmentation (Optional)
+   - **Section 7.5:** TimeGAN Visualizations
+11. **Section 8:** Model Evaluation & Comparison
+   - **Section 8.5:** Enhanced Model Comparison Visualizations
+
+**Note:** Each model section is followed by its visualization section for comprehensive analysis.
+
+--- Cell 2 ---
+## SECTION 0: Environment Setup & Install Dependencies
+
+--- Cell 6 ---
+## SECTION 1: Data Ingestion & Quality Scoring
+
+Scan all CSV files, compute quality scores, and select top 20 stations.
+
+--- Cell 14 ---
+## SECTION 2: Data Cleaning & Imputation
+
+Clean selected stations, apply physical bounds, and impute missing values.
+
+--- Cell 24 ---
+## SECTION 3: Feature Engineering & Labeling
+
+Create targets, engineer features, and split data.
+
+--- Cell 35 ---
+## SECTION 4: Baseline Model - LightGBM
+
+Train LightGBM classifiers for cloudburst prediction (binary) and rain type classification (multiclass).
+
+--- Cell 42 ---
+## SECTION 4.5: Baseline Model Visualizations
+
+Comprehensive visualizations for model interpretation and performance analysis.
+
+--- Cell 45 ---
+## SECTION 5: LSTM Model
+
+Train LSTM networks for time-series cloudburst prediction.
+
+--- Cell 46 ---
+## SECTION 4.6: XGBoost Baseline Model
+
+Train XGBoost as a second gradient-boosting baseline alongside LightGBM. XGBoost with `scale_pos_weight` handles extreme class imbalance effectively and provides a strong comparison point for tree-ensemble methods.
+
+--- Cell 50 ---
+## SECTION 5.5: LSTM Model Visualizations
+
+Comprehensive visualizations for LSTM model interpretation and performance analysis.
+
+--- Cell 52 ---
+## SECTION 6: GRU Model
+
+Train GRU networks for time-series cloudburst prediction.
+
+--- Cell 54 ---
+## SECTION 6.5: GRU Model Visualizations
+
+Comprehensive visualizations for GRU model interpretation and performance analysis.
+
+--- Cell 56 ---
+## SECTION 6B: Temporal Attention Network (Transformer)
+
+A Transformer-based temporal attention model for cloudburst prediction. Uses multi-head self-attention to capture long-range dependencies in the 48-hour input window. Implemented in PyTorch.
+
+**Key advantages over LSTM/GRU:**
+- Parallel computation (faster training)
+- Better long-range dependency modeling via self-attention
+- Attention weights provide interpretability for the research paper
+
+--- Cell 58 ---
+## SECTION 6C: 1D-CNN Temporal Model
+
+A lightweight 1D Convolutional Neural Network for temporal pattern extraction. CNNs efficiently capture local patterns (e.g., rapid pressure drops preceding cloudbursts) with fewer parameters than recurrent models.
+
+--- Cell 60 ---
+## SECTION 7: TimeGAN Data Augmentation (Optional)
+
+Use TimeGAN to generate synthetic time-series data for minority class augmentation.
+
+--- Cell 62 ---
+## SECTION 7.5: TimeGAN Visualizations
+
+Visualizations for synthetic data generation and augmentation analysis.
+
+--- Cell 64 ---
+## SECTION 8: Model Evaluation & Comparison
+
+Compare all trained models and generate comprehensive evaluation report.
+
+--- Cell 66 ---
+## SECTION 8.5: Enhanced Model Comparison Visualizations
+
+Comprehensive comparison visualizations across all models.
+
+--- Cell 68 ---
+## SECTION 9: Research Paper - Enhanced Evaluation
+
+Comprehensive evaluation additions for research paper quality:
+- **Brier Score** for probability calibration assessment
+- **Calibration curves** to visualize reliability
+- **Statistical comparison** of model performance
+- **Ablation summary** across all models
+- **LaTeX-ready comparison table** for direct paper inclusion
+
+--- Cell 70 ---
+## Pipeline Complete!
+
+All sections have been executed:
+- ✅ Section 0: Environment Setup
+- ✅ Section 1: Data Ingestion & Quality Scoring (20 stations selected)
+- ✅ Section 2: Data Cleaning & Imputation
+- ✅ Section 3: Feature Engineering (166+ features created)
+- ✅ Section 4: Baseline Model (LightGBM) - Cloudburst & Rain Type
+- ✅ Section 4.6: XGBoost Baseline Model
+- ✅ Section 5: LSTM Model (with Focal Loss + class weights)
+- ✅ Section 6: GRU Model (with Focal Loss + class weights)
+- ✅ Section 6B: Temporal Attention Network (Transformer)
+- ✅ Section 6C: 1D-CNN Temporal Model
+- ✅ Section 7: TimeGAN Augmentation (optional)
+- ✅ Section 8: Model Evaluation & Comparison (6 models)
+- ✅ Section 9: Research Paper Enhanced Evaluation + LaTeX export
+
+**Results saved to:**
+- Models: `models/`
+- Reports: `reports/model_comparison.csv` and `reports/model_comparison.html`
+- Figures: `reports/figures/model_comparison.png`

@@ -1,0 +1,239 @@
+# Cloudburst Prediction Pipeline Configuration
+# ==============================================
+
+# Project Paths
+paths:
+  raw_data_dir: "KERALA_ALL"  # Your actual data folder
+  processed_dir: "data/processed"
+  outputs_dir: "outputs"
+  models_dir: "models"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+
+# Data Ingestion
+ingestion:
+  file_pattern: "*.csv"
+  encoding_attempts: ["utf-8", "latin-1", "iso-8859-1", "cp1252"]
+  datetime_formats:
+    - "%d/%m/%Y %H:%M:%S"
+    - "%Y-%m-%d %H:%M:%S"
+    - "%d-%m-%Y %H:%M:%S"
+
+# Quality Scoring (Select Top N Stations)
+selection:
+  top_n_stations: 20
+  min_duration_days: 30
+  max_missing_pct: 70
+  min_observations: 100
+  
+  quality_weights:
+    missingness: 0.30
+    continuity: 0.25
+    valid_range: 0.20
+    qc_flags: 0.15
+    rain_richness: 0.10
+
+# Sampling & Resampling
+sampling:
+  target_frequency: "1H"  # Hourly
+  interpolation_method: "time"
+  max_gap_hours: 2
+
+# Physical Bounds (Outlier Detection)
+bounds:
+  rain_hourly: [0, 500]
+  rain_daily: [0, 1000]
+  temp: [-10, 50]
+  dew_point: [-20, 40]
+  rh: [0, 100]
+  wind_speed: [0, 150]
+  wind_max: [0, 200]
+  slp: [850, 1100]
+  mslp: [850, 1100]
+  soil_temp: [-5, 60]
+  soil_moisture: [0, 1]
+
+# Imputation Strategy
+imputation:
+  small_gaps:
+    method: "linear"
+    max_gap_hours: 2
+  
+  large_gaps:
+    method: "seasonal"  # Hour-of-day + Month median
+  
+  multivariate:
+    method: "knn"
+    n_neighbors: 5
+
+# Target Labeling
+targets:
+  # Cloudburst (Binary Classification)
+  cloudburst:
+    threshold_mm: 100  # Hourly rain >= 100mm
+  
+  # Rain Type (Multiclass Classification)
+  rain_type:
+    bins: [0, 2.5, 7.6, 50, 999]
+    labels: ["No Rain", "Light", "Moderate", "Heavy", "Violent"]
+
+# Time Series Configuration
+timeseries:
+  forecast_horizon: 3  # Predict 3 hours ahead
+  input_window: 48     # Use 48 hours of history
+  stride: 1            # Sliding window stride
+
+# Feature Engineering
+features:
+  # Time features
+  time_features:
+    - hour
+    - day_of_week
+    - month
+    - season
+    - is_monsoon
+  
+  # Lag features (hours back)
+  lags: [1, 3, 6, 12, 24]
+  
+  # Rolling window features (hours)
+  rolling_windows: [3, 6, 12, 24]
+  rolling_stats: ["mean", "std", "min", "max"]
+  
+  # Difference features
+  differences: [1, 3, 6]
+  
+  # Core sensors for features
+  core_sensors:
+    - rain_hourly
+    - temp
+    - dew_point
+    - rh
+    - wind_speed_10m
+    - wind_dir_10m
+    - mslp
+    - slp
+
+# Train/Val/Test Split
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  method: "temporal"  # Time-based split (no shuffle)
+  per_station: true   # Split each station individually
+
+# Model Configurations
+models:
+  # Baseline: LightGBM
+  baseline:
+    type: "lightgbm"
+    params:
+      n_estimators: 500
+      learning_rate: 0.05
+      max_depth: 7
+      num_leaves: 63
+      min_child_samples: 20
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.1
+      reg_lambda: 0.1
+      random_state: 42
+    
+    hyperparameter_tuning:
+      enabled: true
+      n_trials: 50
+      timeout_seconds: 3600
+  
+  # LSTM
+  lstm:
+    hidden_units: [128, 64]
+    dropout: 0.3
+    recurrent_dropout: 0.2
+    batch_size: 64
+    epochs: 100
+    learning_rate: 0.001
+    optimizer: "adam"
+    early_stopping_patience: 15
+    reduce_lr_patience: 5
+  
+  # GRU
+  gru:
+    hidden_units: [128, 64]
+    dropout: 0.3
+    recurrent_dropout: 0.2
+    batch_size: 64
+    epochs: 100
+    learning_rate: 0.001
+    optimizer: "adam"
+    early_stopping_patience: 15
+    reduce_lr_patience: 5
+  
+  # TimeGAN (Data Augmentation)
+  timegan:
+    enabled: true
+    hidden_dim: 24
+    num_layers: 3
+    iterations: 10000
+    batch_size: 128
+    module: "gru"
+    augmentation_ratio: 0.5  # Generate 50% more minority samples
+  
+  # Transformer (Optional)
+  transformer:
+    enabled: false
+    d_model: 64
+    nhead: 4
+    num_layers: 3
+    dim_feedforward: 256
+    dropout: 0.1
+
+# Class Imbalance Handling
+class_balance:
+  use_class_weights: true
+  use_focal_loss: false
+  oversample_minority: false
+  focal_loss_alpha: 0.25
+  focal_loss_gamma: 2.0
+
+# Evaluation Metrics
+evaluation:
+  cloudburst_metrics:
+    - roc_auc
+    - pr_auc
+    - f1_score
+    - precision
+    - recall
+    - accuracy
+  
+  rain_type_metrics:
+    - macro_f1
+    - weighted_f1
+    - accuracy
+    - per_class_f1
+  
+  event_based:
+    enabled: true
+    min_event_duration_hours: 1
+
+# Visualization Settings
+visualization:
+  dpi: 300
+  figure_size: [12, 8]
+  style: "seaborn-v0_8-darkgrid"
+  save_format: "png"
+
+# Reproducibility
+random_seed: 42
+
+# Logging
+logging:
+  level: "INFO"
+  save_logs: true
+  log_file: "outputs/pipeline.log"
+
+# Reporting
+reporting:
+  generate_html: true
+  generate_pdf: false
+  include_interactive_plots: true
+  model_comparison_table: true
